@@ -1,0 +1,122 @@
+---
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const isHome = Astro.url.pathname === '/';
+const isProject = Astro.url.pathname.startsWith('/projects/');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title} — Roger Jeremy</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Schibsted+Grotesk:wght@400;500;600&family=Spline+Sans+Mono&display=swap" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap bar">
+        <a class="name" href="/">Roger Jeremy</a>
+        <nav aria-label="Primary">
+          <a href="/" aria-current={isHome ? 'page' : undefined}>Home</a>
+          <a href="/#projects" aria-current={isProject ? 'true' : undefined}>Projects</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap"><slot /></main>
+    <footer>
+      <div class="wrap bar">
+        <span>© 2026 Roger Jeremy</span>
+        <nav aria-label="Contact">
+          <a href="https://github.com/stofere" aria-label="GitHub" title="GitHub">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+            </svg>
+          </a>
+          <a href="https://www.linkedin.com/in/rogerjeremy/" aria-label="LinkedIn" title="LinkedIn">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path fill-rule="evenodd" d="M2 0h20a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2ZM5.3 3.3a2.06 2.06 0 1 0 0 4.12 2.06 2.06 0 0 0 0-4.12ZM3.52 9h3.56v11.5H3.52ZM9.36 9h3.41v1.57h.05a3.76 3.76 0 0 1 3.39-1.86c3.62 0 4.29 2.38 4.29 5.48v6.31h-3.56v-5.6c0-1.34-.03-3.06-1.86-3.06-1.87 0-2.16 1.46-2.16 2.96v5.7H9.36Z" />
+            </svg>
+          </a>
+          <a href="mailto:tobecontinuejeremy@gmail.com" aria-label="Email Roger Jeremy" title="tobecontinuejeremy@gmail.com">
+            <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="m3 6 9 7 9-7" />
+            </svg>
+          </a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  /* Change a color or font here and the whole site follows */
+  :root {
+    --page: #fbf8ff;
+    --ink: #1a1b22;
+    --muted: #444653;
+    --rule: #c4c5d5;
+    --code: #eeedf7;
+    --blue: #00288e;
+    --heading: 'Schibsted Grotesk', system-ui, sans-serif;
+    --body: Lato, system-ui, sans-serif;
+    --mono: 'Spline Sans Mono', ui-monospace, monospace;
+    background: var(--page);
+    color: var(--ink);
+    font: 100%/1.6 var(--body);
+  }
+  html { scroll-padding-top: 6rem; } /* Keeps headings clear of the sticky navbar */
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+  .wrap { width: min(100% - 3rem, 69.5rem); margin-inline: auto; }
+  main { flex: 1; }
+
+  /* Header and footer: a strong black line separates them from the page */
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding-block: 1rem; }
+  nav { display: flex; gap: 1.5rem; }
+  body > header { position: sticky; top: 0; z-index: 1; background: var(--page); border-bottom: 1px solid var(--ink); }
+  body > header a { color: inherit; text-decoration: none; }
+  body > header nav a { font: .875rem/1.5 var(--mono); color: var(--muted); padding-block: .25rem; border-bottom: 1px solid transparent; transition: color 150ms, border-color 150ms; }
+  body > header nav a:is(:hover, [aria-current]) { color: var(--blue); border-color: currentColor; }
+  .name { font: 500 1.125rem/1.5 var(--heading); }
+  footer { border-top: 1px solid var(--ink); font-size: .875rem; color: var(--muted); }
+  footer .bar { column-gap: .5rem; }
+  footer nav { gap: .25rem; margin-inline-end: -.625rem; }
+  footer a { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: inherit; }
+  footer a:is(:hover, :focus-visible) { color: var(--blue); }
+
+  a { color: var(--blue); text-underline-offset: .2em; }
+  body > header a:hover { color: var(--blue); }
+  a:focus-visible, video:focus-visible, pre:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+  .skip { position: fixed; z-index: 2; left: 1rem; top: -5rem; background: white; padding: .5rem; }
+  .skip:focus { top: .5rem; }
+
+  h1, h2, h3 { font-family: var(--heading); font-weight: 500; line-height: 1.25; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(2.25rem, 6vw, 3.5rem); font-weight: 600; line-height: 1.1; letter-spacing: -.025em; }
+  h2 { font-size: 1.375rem; }
+  h3 { font-size: 1.25rem; }
+  p { margin: 0; }
+  .meta { font: .8125rem/1.6 var(--mono); color: var(--muted); }
+
+  /* The large opening block shared by the homepage and project pages */
+  .hero { padding-block: clamp(3rem, 8vw, 6rem) 4rem; border-bottom: 1px solid var(--rule); }
+  .hero .label { text-transform: uppercase; margin-bottom: 1rem; }
+  .hero .columns { margin-top: 3rem; font-size: 1.125rem; }
+
+  /* Narrow column for details on the left, wide column for content on the right */
+  .columns { display: grid; grid-template-columns: 5fr 7fr; gap: 1.5rem; }
+  .columns > * { min-width: 0; }
+  @media (max-width: 48rem) {
+    .wrap { width: calc(100% - 2.5rem); }
+    .columns { grid-template-columns: 1fr; }
+    .hero { padding-bottom: 3rem; }
+    .hero .columns { margin-top: 2rem; }
+  }
+</style>

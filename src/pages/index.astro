@@ -1,16 +1,104 @@
 ---
+import type { MarkdownInstance } from 'astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import type { Project } from '../types';
+
+// Every Markdown file in ./projects/ appears on this page automatically.
+const projects = Object.values(
+  import.meta.glob<MarkdownInstance<Project>>('./projects/*.md', { eager: true }),
+);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<SiteLayout title="Home" description="Roger Jeremy’s engineering notebook and projects.">
+  <section class="hero">
+    <p class="meta label">Personal notebook &amp; index</p>
+    <h1>I'm a software engineer based in Indonesia, currently working in AI engineering.</h1>
+    <div class="columns">
+      <p class="meta">About</p>
+      <div class="bio">
+        <p>I'm curious about how things work, from software and computer networks to connected devices and artificial intelligence.</p>
+        <p>This is where I document what I build, what I learn, and occasionally what I think about life.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="columns projects" aria-labelledby="projects-title">
+    <h2 id="projects-title">Selected Projects</h2>
+    <div class="project-grid">
+      {projects.map(({ url, frontmatter: project }) => (
+        <article>
+          <div class="row">
+            <h3><a href={url}>{project.title}</a></h3>
+            <span class="meta">{[project.location, project.year].filter(Boolean).join(' · ')}</span>
+          </div>
+          {project.image && <img src={project.image} alt={project.imageAlt ?? ''} />}
+          {project.result && <p class="result">{project.result}</p>}
+          <p>{project.summary ?? project.description}</p>
+          <div class="row details">
+            <span class="meta">{project.tools.join(' · ')}</span>
+            <span class="meta read" aria-hidden="true">Read project →</span>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  {/*
+    Writing is hidden until the first article is published.
+    To bring it back, add the section here and its link in SiteLayout.astro.
+
+    Ideas for future articles:
+    - Understanding packet loss across low-power mesh networks
+    - Evaluating small language models on constrained hardware
+    - Hardening a home Linux server without overcomplicating it
+    - Keeping a slow engineering notebook
+  */}
+</SiteLayout>
+
+<style>
+  h1 { max-width: 20em; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; }
+  .bio p + p { margin-top: 1rem; }
+  .bio p:last-child { color: var(--muted); }
+
+  .projects { grid-template-columns: 4fr 8fr; padding-block: 4rem; }
+  .project-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 2rem; }
+  article { display: flex; flex-direction: column; border-top: 1px solid var(--ink); padding-top: 1rem; }
+  article:only-child { grid-column: 1 / -1; } /* A single project uses the full width */
+  .row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; }
+  h3 { flex: 1 1 12rem; }
+  h3 a { color: inherit; text-decoration: none; }
+  /* Stretches the title link over the whole project, so the photo is clickable too */
+  article { position: relative; }
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  article:hover h3 a { color: var(--blue); text-decoration: underline; }
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2; /* Same crop for every project, and no jump while loading */
+    object-fit: cover;
+    margin-block: 1rem .5rem;
+  }
+  article p { margin-top: .5rem; }
+  .result { font-weight: 700; }
+  .details { margin-top: auto; }
+  .read { color: var(--blue); }
+  .details::before { content: ''; flex-basis: 100%; border-top: 1px solid var(--rule); margin-block: 1rem .25rem; }
+
+  @media (max-width: 48rem) {
+    .projects, .project-grid { grid-template-columns: 1fr; }
+    .projects { padding-block: 3rem; }
+  }
+</style>
+
+<script>
+  // Underline "Projects" in the navbar while that section is in the middle of the screen,
+  // and "Home" the rest of the time.
+  const home = document.querySelector('nav a[href="/"]');
+  const projects = document.querySelector('nav a[href="/#projects"]');
+
+  new IntersectionObserver(([section]) => {
+    const [current, other] = section.isIntersecting ? [projects, home] : [home, projects];
+    current?.setAttribute('aria-current', 'true');
+    other?.removeAttribute('aria-current');
+  }, { rootMargin: '-50% 0px' }).observe(document.querySelector('#projects')!);
+</script>

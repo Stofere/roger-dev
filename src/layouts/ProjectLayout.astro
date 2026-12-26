@@ -1,0 +1,88 @@
+---
+import type { MarkdownHeading } from 'astro';
+import SiteLayout from './SiteLayout.astro';
+import type { Project } from '../types';
+
+interface Props {
+  frontmatter: Project;
+  headings: MarkdownHeading[]; // Astro collects these from the Markdown file
+}
+const { title, description, tools, result, year, location } = Astro.props.frontmatter;
+const place = [location, year].filter(Boolean).join(' · ');
+const sections = Astro.props.headings.filter((heading) => heading.depth === 2);
+---
+
+<SiteLayout {title} {description}>
+  <article>
+    <header class="hero project-hero">
+      <a class="meta back" href="/#projects">← Selected Projects</a>
+      {place && <p class="meta label">{place}</p>}
+      <h1>{title}</h1>
+      <div class="columns">
+        <p class="meta">{tools.join(' · ')}</p>
+        <div>
+          <p>{description}</p>
+          {result && <p class="result">{result}</p>}
+        </div>
+      </div>
+    </header>
+    <div class="columns article-columns">
+      <div>
+        {sections.length > 0 && (
+          <nav class="contents" aria-label="Contents">
+            <p class="meta">Contents</p>
+            {sections.map((section) => <a href={`#${section.slug}`}>{section.text}</a>)}
+          </nav>
+        )}
+      </div>
+      <div class="article-body"><slot /></div>
+    </div>
+  </article>
+</SiteLayout>
+
+<!-- Global because Astro's scoped styles do not reach HTML that comes from Markdown. -->
+<style is:global>
+  .project-hero { padding-top: 2rem; }
+  .project-hero .back { display: inline-block; margin-bottom: 3rem; }
+  .project-hero h1 { max-width: 16em; }
+  .project-hero .result { margin-top: 1rem; font-weight: 700; }
+
+  .article-columns { padding-block: 4rem; }
+  .contents { position: sticky; top: 6rem; flex-direction: column; align-items: start; gap: .5rem; }
+  .contents a { color: var(--ink); text-decoration: none; }
+  .contents a:hover { color: var(--blue); text-decoration: underline; }
+  @media (max-width: 48rem) {
+    .contents { position: static; padding-bottom: 2rem; border-bottom: 1px solid var(--rule); }
+    .article-columns { padding-block: 2rem 3rem; }
+  }
+
+  .article-body { font-size: 1.125rem; line-height: 1.7; }
+  .article-body h2 { font-size: 1.625rem; }
+
+  /* Text rhythm: more space above a heading than below it */
+  .article-body > * { margin-block: 1.25rem 0; }
+  .article-body > h2 { margin-top: 3.5rem; }
+  .article-body > h3 { margin-top: 2.25rem; }
+  .article-body > :is(h2, h3) + * { margin-top: .75rem; }
+  .article-body li + li { margin-top: .5rem; }
+
+  .article-body > :first-child { margin-top: 0; }
+
+  /* Images, videos and captions */
+  .article-body > figure { margin: 2rem 0; }
+  .article-body :is(img, video) { display: block; max-width: 100%; height: auto; }
+  .article-body .portrait img { width: auto; max-height: 32rem; }
+  .article-body figcaption { margin-top: .75rem; font-size: .9375rem; line-height: 1.5; color: var(--muted); }
+
+  /* Code: inline code wraps, code blocks scroll sideways */
+  .article-body code { font-family: var(--mono); font-size: .85em; }
+  .article-body :not(pre) > code {
+    padding: .125em .375em;
+    border-radius: 2px;
+    background: var(--code);
+    overflow-wrap: anywhere;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .article-body pre { padding: 1rem 1.25rem; overflow-x: auto; line-height: 1.6; }
+</style>
