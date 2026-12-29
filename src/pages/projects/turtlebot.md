@@ -1,11 +1,19 @@
 ---
 layout: ../../layouts/ProjectLayout.astro
-title: QR-guided precision parking with a TurtleBot
-description: In July 2026, Abraham Cahyadi and I competed in the Intelligent Robot Task Challenge at Guangxi Normal University’s robotics summer camp in Guilin, China. Our TurtleBot had to read three QR codes and park in the matching boxes.
+title: How our TurtleBot used QR codes to park
+headline: Can our robot park inside the red lines?
+description: If one wheel touched the red tape, we lost five points. In a factory, a robot that stops a few centimeters too soon could miss its charger.
 tools: [Python, ROS 2, Nav2]
-summary: A Python program reads a QR code at each station, looks up the matching parking box in a list of saved waypoints, and sends that position and heading to Nav2.
+sourceUrl: "https://github.com/Stofere/turtlebot-autonomous-driving"
+summary: Each QR code told our robot which box to park in. We had to figure out the exact spot for the robot to stop and which direction it needed to point.
 image: /images/projects/turtlebot/turtlebot-in-a-rectangle-map.webp
 imageAlt: Our TurtleBot parked inside the middle of three red boxes, with a QR code on the right wall
+highlight:
+  src: /videos/projects/turtlebot/round-two-parking.mp4
+  poster: /videos/projects/turtlebot/round-two-parking.webp
+  width: 960
+  height: 1344
+  label: Our TurtleBot 4 parks in boxes I and III in round two. A student puts both hands on his head as the robot turns in box I. Students clap when it parks in box III.
 result: Second place, Intelligent Robot Task Challenge
 year: 2026
 location: Guilin, China
@@ -13,7 +21,9 @@ location: Guilin, China
 
 ## The course
 
-Our TurtleBot 4 had to visit QR stations A, B, and C in that order. At each station, it scanned a code to find out whether to park in box I, II, or III. After the third stop, it had to park inside the red square at the finish gate.
+In July 2026, Abraham Cahyadi and I competed in the Intelligent Robot Task Challenge at Guangxi Normal University’s robotics summer camp in Guilin, China.
+
+Our TurtleBot 4 had to visit stations A, B, and C in that order. At each station, it scanned a QR code. A `3`, for example, meant it had to park in box III. After all three stops, it had to park inside the red square at the finish gate.
 
 <figure>
   <img
@@ -23,16 +33,27 @@ Our TurtleBot 4 had to visit QR stations A, B, and C in that order. At each stat
     height="992"
     loading="lazy"
   />
-  <figcaption>If a wheel touched a red line, we lost five points. If two teams tied on points, the faster team won.</figcaption>
+  <figcaption>The referee timed both rounds. If two teams tied on points, the faster team won.</figcaption>
 </figure>
 
 ## How we mapped the course
 
 I used NoMachine on my laptop to connect to the TurtleBot’s Ubuntu desktop. I ran ROS 2 commands in the robot’s terminal and watched the map take shape in RViz.
 
-As we drove the TurtleBot around the course, its LiDAR measured the distance to the walls. The robot used odometry to estimate how far it traveled and how much it turned between scans.
+<figure class="work-photo">
+  <img
+    src="/images/projects/turtlebot/roger-with-abraham.webp"
+    alt="Two teammates looking at a laptop with a TurtleBot 4 on the table in front of them"
+    width="925"
+    height="1066"
+    loading="lazy"
+  />
+  <figcaption>Abraham and I at the robotics camp in Guilin.</figcaption>
+</figure>
 
-GMapping combined those estimates with the LiDAR scans to build a 2D map while tracking the robot’s position and heading. This process is called simultaneous localization and mapping (SLAM).
+As we drove the TurtleBot around the course, its LiDAR used laser light to measure the distance to the walls. Between scans, the robot kept track of how far it moved and how much it turned. This is called odometry.
+
+GMapping used both readings to draw a map and work out where the robot was on it. Doing both at once is called simultaneous localization and mapping (SLAM).
 
 <figure>
   <img
@@ -45,15 +66,15 @@ GMapping combined those estimates with the LiDAR scans to build a 2D map while t
   <figcaption>The black outline shows the walls. All three parking boxes appear as open space on the map.</figcaption>
 </figure>
 
-The LiDAR scanned horizontally above the floor, so its beam passed over the red tape. To tell the TurtleBot where to park, we still had to measure the center of each box ourselves.
+The laser passed right over the tape on the floor. The robot could see the walls, but it couldn’t see the boxes on its map. Abraham and I had to find the center of each box ourselves.
 
 ## How we measured the waypoints
 
-During practice, Abraham and I worked out a way to measure each waypoint with the TurtleBot itself. We put it in the start area. I ran `ros2 run teleop_twist_keyboard teleop_twist_keyboard` in the remote terminal so I could drive it slowly with the keyboard.
+During practice, Abraham and I came up with a way to measure each stop, or waypoint, using the TurtleBot itself. We put it in the start area. I ran `ros2 run teleop_twist_keyboard teleop_twist_keyboard` in the robot’s terminal. That let me drive it slowly with the keyboard.
 
 At each box, we aimed for the center and turned the robot to face the QR code. Driving it there by hand took time, but it let us check that the whole robot fit inside the red lines.
 
-I ran `ros2 topic echo /waypoints` to read the coordinates on the map and recorded them by hand in `coordinates.csv`. We saved each waypoint as `[x, y, yaw]`. The first two numbers tell the robot where to stop, in meters. The last one tells it which way to face, in degrees.
+I ran `ros2 topic echo /waypoints` to read the robot’s position on the map. I wrote down each stop by hand in `coordinates.csv` as `[x, y, yaw]`. The first two numbers give the position in meters. The last one, `yaw`, tells the robot which way to face, in degrees.
 
 <figure>
   <img
@@ -73,7 +94,7 @@ On one practice run, the TurtleBot reached the third QR station. My terminal sho
 <figure>
   <video
     src="/videos/projects/turtlebot/missed-qr-scan.mp4"
-    poster="/videos/projects/turtlebot/missed-qr-scan.jpg"
+    poster="/videos/projects/turtlebot/missed-qr-scan.webp"
     width="464"
     height="400"
     controls
@@ -86,9 +107,9 @@ On one practice run, the TurtleBot reached the third QR station. My terminal sho
   <figcaption>At 0:08, the terminal shows <code>QR result at point 3: 0</code>.</figcaption>
 </figure>
 
-In our Python program, `0` meant that 10 seconds had passed without a valid QR reading. The program skipped the parking task and told Nav2 to head for the finish gate. That run showed us why we had to check what the camera could see from each waypoint.
+In our Python program, `0` meant the camera hadn’t read a code in 10 seconds. The program skipped that box and sent the robot to the finish gate. We learned to check the camera view at each stop, too.
 
-We also noticed that the TurtleBot sometimes turned too much or stopped close to a red line. We wanted it closer to the center of each box, so we looked at `xy_goal_tolerance` in Nav2. This setting controls how close the robot has to get to its target position. Our first setup allowed 25 cm of error. A later practice setup allowed 8 cm.
+Sometimes the TurtleBot turned too far or stopped close to the tape. We checked `xy_goal_tolerance` in Nav2, the software that guided our robot. This setting tells Nav2 how close is close enough. Our first setup allowed the robot to stop up to 25 cm from the target. In a later setup, we cut that to 8 cm.
 
 ## The run
 
@@ -96,7 +117,7 @@ With the TurtleBot at the start gate, I launched the Python navigation program f
 
 The program kept two lists of waypoints. One told the robot where to stop to read each QR code. The other held the parking spots for boxes I, II, and III.
 
-At the **second QR station**, the TurtleBot read `1` and announced “Test number one qualified.” The program used that number to select **box I**, the first spot on the parking list. It sent the saved position and heading to Nav2, which guided the robot there.
+In the example below, the robot read `1` at the **second QR station**. It said “Test number one qualified.” The program looked up **box I** in the parking list and sent its position and angle to Nav2. Once the robot parked, it said it had arrived.
 
 <figure>
   <img
@@ -109,7 +130,15 @@ At the **second QR station**, the TurtleBot read `1` and announced “Test numbe
   <figcaption>The terminal shows <code>QR result at point 2: 1</code>. The next goal, <code>[1.02, -0.73, 0]</code>, matches the box I entry in <code>coordinates.csv</code>.</figcaption>
 </figure>
 
-Once the TurtleBot parked, it announced its arrival and headed to the last QR station.
+In round two, the robot parked in **box II, then III, then I**. The students behind the course clapped when it stopped in box III.
+
+The video at the top opens with our last stop, **box I**. Watch the gap between the wheels and the tape. The robot slows down and turns a little at a time until it faces the right way. One student puts both hands on his head.
+
+## What would change on a factory floor?
+
+During practice, our robot reached the right spot but missed the QR code. That made me wonder about robots in factories. If a robot reaches its charger, how does it know it’s actually charging?
+
+<a href="https://docs.nav2.org/rolling/tutorials/general_tutorials/using_docking/" target="_blank" rel="noopener">Nav2’s Docking Server</a> can help the robot line up with the charger and check whether the battery starts charging. I’d like to try this from different angles and count how often the robot gets it right on the first try.
 
 ## The result
 
@@ -123,7 +152,7 @@ Abraham and I finished second in the Intelligent Robot Task Challenge.
     height="1200"
     loading="lazy"
   />
-  <figcaption>Guilin, China · July 2026</figcaption>
+  <figcaption>Guilin, China - July 2026</figcaption>
 </figure>
 
 <a href="https://informatika.widyakartika.ac.id/berita.php?id=1784015893" target="_blank" rel="noopener">UWIKA’s competition report</a>
