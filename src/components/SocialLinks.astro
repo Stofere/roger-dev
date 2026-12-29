@@ -1,10 +1,11 @@
 ---
+import { email } from '../contact';
+
 interface Props {
   labeled?: boolean;
 }
 
 const { labeled = false } = Astro.props;
-const email = 'rogerjeremy03@gmail.com';
 const external = labeled ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 ---
 
