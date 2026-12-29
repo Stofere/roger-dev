@@ -42,66 +42,69 @@ const isProject = Astro.url.pathname.startsWith('/projects/');
 </html>
 
 <style is:global>
-  /* Change a color or font here and the whole site follows */
-  :root {
-    --page: #fbf8ff;
-    --ink: #1a1b22;
-    --muted: #444653;
-    --rule: #c4c5d5;
-    --code: #eeedf7;
-    --blue: #00288e;
-    --heading: 'Schibsted Grotesk', system-ui, sans-serif;
-    --body: Lato, system-ui, sans-serif;
-    --mono: 'Spline Sans Mono', ui-monospace, monospace;
-    background: var(--page);
-    color: var(--ink);
-    font: 100%/1.6 var(--body);
-  }
-  html { scroll-padding-top: 6rem; } /* Keeps headings clear of the sticky navbar */
-  * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
-  .wrap { width: min(100% - 3rem, 69.5rem); margin-inline: auto; }
-  main { flex: 1; }
+  /* In a layer so that page and component styles always win, whatever order the CSS files load in */
+  @layer site {
+    /* Change a color or font here and the whole site follows */
+    :root {
+      --page: #fbf8ff;
+      --ink: #1a1b22;
+      --muted: #444653;
+      --rule: #c4c5d5;
+      --code: #eeedf7;
+      --blue: #00288e;
+      --heading: 'Schibsted Grotesk', system-ui, sans-serif;
+      --body: Lato, system-ui, sans-serif;
+      --mono: 'Spline Sans Mono', ui-monospace, monospace;
+      background: var(--page);
+      color: var(--ink);
+      font: 100%/1.6 var(--body);
+    }
+    html { scroll-padding-top: 6rem; } /* Keeps headings clear of the sticky navbar */
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+    .wrap { width: min(100% - 3rem, 69.5rem); margin-inline: auto; }
+    main { flex: 1; }
 
-  /* Header and footer: a strong black line separates them from the page */
-  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding-block: 1rem; }
-  nav { display: flex; gap: 1.5rem; }
-  body > header { position: sticky; top: 0; z-index: 1; background: var(--page); border-bottom: 1px solid var(--ink); }
-  body > header a { color: inherit; text-decoration: none; }
-  body > header nav a { font: .875rem/1.5 var(--mono); color: var(--muted); padding-block: .25rem; border-bottom: 1px solid transparent; transition: color 150ms, border-color 150ms; }
-  body > header nav a:is(:hover, [aria-current]) { color: var(--blue); border-color: currentColor; }
-  .name { font: 500 1.125rem/1.5 var(--heading); }
-  footer { border-top: 1px solid var(--ink); font-size: .875rem; color: var(--muted); }
-  footer .bar { column-gap: .5rem; }
-  footer nav { gap: .25rem; margin-inline-end: -.625rem; }
-  footer a { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: inherit; }
-  footer a:is(:hover, :focus-visible) { color: var(--blue); }
+    /* Header and footer: a strong black line separates them from the page */
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding-block: 1rem; }
+    nav { display: flex; gap: 1.5rem; }
+    body > header { position: sticky; top: 0; z-index: 1; background: var(--page); border-bottom: 1px solid var(--ink); }
+    body > header a { color: inherit; text-decoration: none; }
+    body > header nav a { font: .875rem/1.5 var(--mono); color: var(--muted); padding-block: .25rem; border-bottom: 1px solid transparent; transition: color 150ms, border-color 150ms; }
+    body > header nav a:is(:hover, [aria-current]) { color: var(--blue); border-color: currentColor; }
+    .name { font: 500 1.125rem/1.5 var(--heading); }
+    footer { border-top: 1px solid var(--ink); font-size: .875rem; color: var(--muted); }
+    footer .bar { column-gap: .5rem; }
+    footer nav { gap: .25rem; margin-inline-end: -.625rem; }
+    footer a { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: inherit; }
+    footer a:is(:hover, :focus-visible) { color: var(--blue); }
 
-  a { color: var(--blue); text-underline-offset: .2em; }
-  body > header a:hover { color: var(--blue); }
-  a:focus-visible, video:focus-visible, pre:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
-  .skip { position: fixed; z-index: 2; left: 1rem; top: -5rem; background: white; padding: .5rem; }
-  .skip:focus { top: .5rem; }
+    a { color: var(--blue); text-underline-offset: .2em; }
+    body > header a:hover { color: var(--blue); }
+    a:focus-visible, video:focus-visible, pre:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+    .skip { position: fixed; z-index: 2; left: 1rem; top: -5rem; background: white; padding: .5rem; }
+    .skip:focus { top: .5rem; }
 
-  h1, h2, h3 { font-family: var(--heading); font-weight: 500; line-height: 1.25; margin: 0; text-wrap: balance; }
-  h1 { font-size: clamp(2.25rem, 6vw, 3.5rem); font-weight: 600; line-height: 1.1; letter-spacing: -.025em; }
-  h2 { font-size: 1.375rem; }
-  h3 { font-size: 1.25rem; }
-  p { margin: 0; }
-  .meta { font: .8125rem/1.6 var(--mono); color: var(--muted); }
+    h1, h2, h3 { font-family: var(--heading); font-weight: 500; line-height: 1.25; margin: 0; text-wrap: balance; }
+    h1 { font-size: clamp(2.25rem, 6vw, 3.5rem); font-weight: 600; line-height: 1.1; letter-spacing: -.025em; }
+    h2 { font-size: 1.375rem; }
+    h3 { font-size: 1.25rem; }
+    p { margin: 0; }
+    .meta { font: .8125rem/1.6 var(--mono); color: var(--muted); }
 
-  /* The large opening block shared by the homepage and project pages */
-  .hero { padding-block: clamp(3rem, 8vw, 6rem) 4rem; border-bottom: 1px solid var(--rule); }
-  .hero .label { text-transform: uppercase; margin-bottom: 1rem; }
-  .hero .columns { margin-top: 3rem; font-size: 1.125rem; }
+    /* The large opening block shared by the homepage and project pages */
+    .hero { padding-block: clamp(3rem, 8vw, 6rem) 4rem; border-bottom: 1px solid var(--rule); }
+    .hero .label { text-transform: uppercase; margin-bottom: 1rem; }
+    .hero .columns { margin-top: 3rem; font-size: 1.125rem; }
 
-  /* Narrow column for details on the left, wide column for content on the right */
-  .columns { display: grid; grid-template-columns: 5fr 7fr; gap: 1.5rem; }
-  .columns > * { min-width: 0; }
-  @media (max-width: 48rem) {
-    .wrap { width: calc(100% - 2.5rem); }
-    .columns { grid-template-columns: 1fr; }
-    .hero { padding-bottom: 3rem; }
-    .hero .columns { margin-top: 2rem; }
+    /* Narrow column for details on the left, wide column for content on the right */
+    .columns { display: grid; grid-template-columns: 5fr 7fr; gap: 1.5rem; }
+    .columns > * { min-width: 0; }
+    @media (max-width: 48rem) {
+      .wrap { width: calc(100% - 2.5rem); }
+      .columns { grid-template-columns: 1fr; }
+      .hero { padding-bottom: 3rem; }
+      .hero .columns { margin-top: 2rem; }
+    }
   }
 </style>
