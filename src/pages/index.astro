@@ -1,5 +1,6 @@
 ---
 import type { MarkdownInstance } from 'astro';
+import SocialLinks from '../components/SocialLinks.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import type { Project } from '../types';
 
@@ -11,13 +12,16 @@ const projects = Object.values(
 
 <SiteLayout title="Home" description="Roger Jeremy’s engineering notebook and projects.">
   <section class="hero">
-    <p class="meta label">Personal notebook &amp; index</p>
     <h1>I'm a software engineer based in Indonesia, currently working in AI engineering.</h1>
+
     <div class="columns">
       <p class="meta">About</p>
       <div class="bio">
-        <p>I'm curious about how things work, from software and computer networks to connected devices and artificial intelligence.</p>
-        <p>This is where I document what I build, what I learn, and occasionally what I think about life.</p>
+        <p>My interest in Tech, is about computer networks, robotics, and artificial intelligence.</p>
+        <p>I like figuring out how things work, especially when I can take them apart and build something myself.</p>
+        <p>This is my collection of notes from the internet where I keep track of those things.</p>
+
+        <SocialLinks labeled />
       </div>
     </div>
   </section>
@@ -34,9 +38,14 @@ const projects = Object.values(
           {project.image && <img src={project.image} alt={project.imageAlt ?? ''} />}
           {project.result && <p class="result">{project.result}</p>}
           <p>{project.summary ?? project.description}</p>
-          <div class="row details">
-            <span class="meta">{project.tools.join(' · ')}</span>
-            <span class="meta read" aria-hidden="true">Read project →</span>
+          <div class="row details meta">
+            <span>{project.tools.join(' · ')}</span>
+            <div class="project-actions">
+              <a href={url}>{project.highlight ? 'Watch the highlight' : 'Read project'} <span aria-hidden="true">→</span></a>
+              {project.sourceUrl && (
+                <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span></a>
+              )}
+            </div>
           </div>
         </article>
       ))}
@@ -44,14 +53,10 @@ const projects = Object.values(
   </section>
 
   {/*
-    Writing is hidden until the first article is published.
-    To bring it back, add the section here and its link in SiteLayout.astro.
+  Remove the Ideas for future articles here, change this content to make 'Send your thoughts for future articles, it is must login and it has cloudflare turnstile and add a form to send the ideas to my email.
 
     Ideas for future articles:
-    - Understanding packet loss across low-power mesh networks
-    - Evaluating small language models on constrained hardware
-    - Hardening a home Linux server without overcomplicating it
-    - Keeping a slow engineering notebook
+    -
   */}
 </SiteLayout>
 
@@ -70,7 +75,7 @@ const projects = Object.values(
   /* Stretches the title link over the whole project, so the photo is clickable too */
   article { position: relative; }
   h3 a::after { content: ''; position: absolute; inset: 0; }
-  article:hover h3 a { color: var(--blue); text-decoration: underline; }
+  h3 a:is(:hover, :focus-visible) { color: var(--blue); text-decoration: underline; }
   img {
     display: block;
     width: 100%;
@@ -81,7 +86,10 @@ const projects = Object.values(
   article p { margin-top: .5rem; }
   .result { font-weight: 700; }
   .details { margin-top: auto; }
-  .read { color: var(--blue); }
+  .project-actions { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+  /* Keep both links above the title link that covers the project photo. */
+  .project-actions a { position: relative; text-decoration: none; }
+  .project-actions a:is(:hover, :focus-visible) { text-decoration: underline; }
   .details::before { content: ''; flex-basis: 100%; border-top: 1px solid var(--rule); margin-block: 1rem .25rem; }
 
   @media (max-width: 48rem) {

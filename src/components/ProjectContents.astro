@@ -1,0 +1,149 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  sections: MarkdownHeading[];
+}
+
+const { sections } = Astro.props;
+---
+
+<nav class="contents" aria-label="Contents">
+  <details open>
+    <summary><span class="meta">Contents</span><span class="current-section"></span></summary>
+    <div class="contents-list">
+      <p class="meta">Contents</p>
+      {sections.map(({ slug, text }) => <a href={`#${slug}`}>{text}</a>)}
+    </div>
+  </details>
+</nav>
+
+<script>
+  for (const contents of document.querySelectorAll<HTMLElement>('.contents')) {
+    const menu = contents.querySelector('details')!;
+    const label = contents.querySelector('.current-section')!;
+    const items = Array.from(contents.querySelectorAll('a'), link => ({
+      link,
+      heading: document.getElementById(decodeURIComponent(link.hash.slice(1)))!,
+    }));
+    const mobile = matchMedia('(max-width: 48rem)');
+    const root = document.documentElement;
+    let active: HTMLAnchorElement | undefined;
+    let readingLine: number;
+
+    function updateSection() {
+      // A short last section may never reach the reading line.
+      const atEnd = scrollY + innerHeight >= root.scrollHeight - 1;
+      const section = atEnd
+        ? items.at(-1)
+        : items.findLast(({ heading }) => heading.getBoundingClientRect().top <= readingLine);
+      const next = (section ?? items[0]).link;
+      if (next === active) return;
+
+      active?.removeAttribute('aria-current');
+      next.setAttribute('aria-current', 'location');
+      label.textContent = next.textContent;
+      active = next;
+    }
+
+    function measure() {
+      // A link jump should count even when the sticky header takes up much of the screen.
+      const padding = parseFloat(getComputedStyle(root).scrollPaddingTop);
+      const margin = parseFloat(getComputedStyle(items[0].heading).scrollMarginTop);
+      readingLine = Math.max(innerHeight / 4, padding + margin + 1);
+      updateSection();
+    }
+
+    function setLayout() {
+      contents.classList.toggle('compact', mobile.matches);
+      menu.open = !mobile.matches;
+      measure();
+    }
+
+    menu.addEventListener('click', event => {
+      if (mobile.matches && event.target instanceof HTMLAnchorElement) menu.open = false;
+    });
+    menu.addEventListener('keydown', event => {
+      if (mobile.matches && event.key === 'Escape') {
+        menu.open = false;
+        menu.querySelector('summary')!.focus();
+      }
+    });
+    setLayout();
+    mobile.addEventListener('change', setLayout);
+    window.addEventListener('scroll', updateSection, { passive: true });
+    window.addEventListener('resize', measure);
+    new ResizeObserver(measure).observe(document.querySelector('.article-body')!);
+  }
+</script>
+
+<style>
+  .contents { display: block; position: sticky; top: 6rem; align-self: start; }
+  summary { display: none; }
+  .contents-list { display: flex; flex-direction: column; align-items: start; gap: .5rem; }
+  a { position: relative; color: var(--ink); text-decoration: none; }
+  a:is(:hover, :focus-visible) { color: var(--blue); text-decoration: underline; }
+  a[aria-current] { color: var(--blue); font-weight: 700; }
+  a[aria-current]::before {
+    content: '';
+    position: absolute;
+    inset-block: .25em;
+    inset-inline-start: -.875rem;
+    width: 3px;
+    background: currentColor;
+  }
+
+  @media (max-width: 48rem) {
+    .contents { position: static; }
+    /* Keep the menu itself in the focusable area. Only article links need extra space. */
+    :global(html:has(.contents.compact)) {
+      --contents-top: calc(4rem - 1px);
+      scroll-padding-top: var(--contents-top);
+    }
+    .compact ~ :global(.article-body *) { scroll-margin-top: 4.5rem; }
+    .compact {
+      position: sticky;
+      top: var(--contents-top);
+      z-index: 1;
+      background: var(--page);
+      border-bottom: 1px solid var(--rule);
+    }
+    .compact summary {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      /* Reserve two lines so long titles don't move the article while scrolling. */
+      min-height: 3.25rem;
+      padding-block: .375rem;
+      font-size: .875rem;
+      line-height: 1.35;
+      color: var(--blue);
+      cursor: pointer;
+    }
+    summary:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: '';
+      margin-inline: auto .25rem;
+      flex: 0 0 .5rem;
+      height: .5rem;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+    details[open] summary::after { transform: rotate(225deg); }
+    .compact .contents-list {
+      position: absolute;
+      inset: 100% 0 auto;
+      max-height: calc(100dvh - 8.5rem);
+      overflow: auto;
+      background: var(--page);
+      border-bottom: 1px solid var(--rule);
+      padding: .5rem 1rem 1rem;
+      gap: 0;
+    }
+    .compact p { display: none; }
+    .compact a { width: 100%; padding-block: .625rem; }
+    .compact a[aria-current]::before { inset-block: .875rem; }
+  }
+</style>
