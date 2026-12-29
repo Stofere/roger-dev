@@ -1,5 +1,6 @@
 ---
 import type { MarkdownHeading } from 'astro';
+import ProjectContents from '../components/ProjectContents.astro';
 import SiteLayout from './SiteLayout.astro';
 import type { Project } from '../types';
 
@@ -7,19 +8,43 @@ interface Props {
   frontmatter: Project;
   headings: MarkdownHeading[]; // Astro collects these from the Markdown file
 }
-const { title, description, tools, result, year, location } = Astro.props.frontmatter;
+const { title, headline, description, tools, result, year, location, highlight, sourceUrl } = Astro.props.frontmatter;
 const place = [location, year].filter(Boolean).join(' · ');
 const sections = Astro.props.headings.filter((heading) => heading.depth === 2);
 ---
 
 <SiteLayout {title} {description}>
   <article>
-    <header class="hero project-hero">
+    <header class:list={['hero project-hero', { 'has-highlight': highlight }]}>
       <a class="meta back" href="/#projects">← Selected Projects</a>
-      {place && <p class="meta label">{place}</p>}
-      <h1>{title}</h1>
-      <div class="columns">
-        <p class="meta">{tools.join(' · ')}</p>
+      <div class="project-heading">
+        {place && <p class="meta label">{place}</p>}
+        <h1>{headline ?? title}</h1>
+      </div>
+      {highlight && (
+        <figure class="project-highlight">
+          <video
+            src={highlight.src}
+            poster={highlight.poster}
+            width={highlight.width}
+            height={highlight.height}
+            aria-label={highlight.label}
+            controls
+            muted
+            playsinline
+            preload="none"
+          >
+            <a href={highlight.src}>Watch the project highlight</a>
+          </video>
+        </figure>
+      )}
+      <div class="columns project-intro">
+        <p class="meta project-tools">
+          <span>{tools.join(' · ')}</span>
+          {sourceUrl && (
+            <a href={sourceUrl} target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span></a>
+          )}
+        </p>
         <div>
           <p>{description}</p>
           {result && <p class="result">{result}</p>}
@@ -27,18 +52,31 @@ const sections = Astro.props.headings.filter((heading) => heading.depth === 2);
       </div>
     </header>
     <div class="columns article-columns">
-      <div>
-        {sections.length > 0 && (
-          <nav class="contents" aria-label="Contents">
-            <p class="meta">Contents</p>
-            {sections.map((section) => <a href={`#${section.slug}`}>{section.text}</a>)}
-          </nav>
-        )}
-      </div>
+      {sections.length > 0 && <ProjectContents {sections} />}
       <div class="article-body"><slot /></div>
     </div>
   </article>
 </SiteLayout>
+
+<script>
+  const clip = document.querySelector<HTMLVideoElement>('.project-highlight video');
+  const connection = (navigator as Navigator & { connection?: { saveData: boolean } }).connection;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (clip && !reducedMotion && !connection?.saveData) {
+    // Try once. Scrolling back should never override a visitor's pause.
+    let started = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) {
+        clip.pause();
+      } else if (!started && entry.intersectionRatio >= 0.5) {
+        started = true;
+        clip.play().catch(() => { /* Native controls remain available if autoplay is blocked. */ });
+      }
+    }, { threshold: [0, 0.5] });
+    observer.observe(clip);
+  }
+</script>
 
 <!-- Global because Astro's scoped styles do not reach HTML that comes from Markdown. -->
 <style is:global>
@@ -46,17 +84,48 @@ const sections = Astro.props.headings.filter((heading) => heading.depth === 2);
   .project-hero .back { display: inline-block; margin-bottom: 3rem; }
   .project-hero h1 { max-width: 16em; }
   .project-hero .result { margin-top: 1rem; font-weight: 700; }
+  .project-tools { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+
+  .has-highlight .back { grid-column: 1 / -1; justify-self: start; margin-bottom: 1.5rem; }
+  .has-highlight .project-heading { align-self: end; }
+  .has-highlight h1 { font-size: clamp(2.125rem, 4.6vw, 3.5rem); }
+  .has-highlight .project-intro {
+    display: flex;
+    flex-direction: column-reverse;
+    align-self: start;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+  }
+  .project-highlight { grid-area: 2 / 2 / 4 / 3; align-self: center; max-width: 27rem; margin: 0; }
+  .project-highlight video { display: block; width: 100%; height: auto; }
+  @media (width > 48rem) {
+    .project-hero.has-highlight {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) min(42%, clamp(20rem, 52svh, 27rem));
+      column-gap: clamp(2rem, 5vw, 5rem);
+      padding-bottom: 3rem;
+    }
+  }
+  @media (max-width: 48rem) {
+    .project-hero.has-highlight { padding-top: 1rem; }
+    .has-highlight .back { margin-bottom: 1rem; }
+    .has-highlight .label { margin-bottom: .5rem; }
+    .project-highlight { margin: 1.25rem auto 0; max-width: clamp(15rem, 44svh, 27rem); }
+  }
+  @media (max-width: 48rem) and (max-height: 48rem) {
+    /* The header already links to Projects. Keep the full video in view. */
+    .has-highlight .back { display: none; }
+    .has-highlight h1 { font-size: clamp(1.625rem, 8vw, 2.125rem); }
+    .project-hero.has-highlight { padding-top: .75rem; }
+    .project-highlight { margin-top: .75rem; }
+  }
 
   .article-columns { padding-block: 4rem; }
-  .contents { position: sticky; top: 6rem; flex-direction: column; align-items: start; gap: .5rem; }
-  .contents a { color: var(--ink); text-decoration: none; }
-  .contents a:hover { color: var(--blue); text-decoration: underline; }
+  .article-body { grid-column: -2 / -1; font-size: 1.125rem; line-height: 1.7; }
   @media (max-width: 48rem) {
-    .contents { position: static; padding-bottom: 2rem; border-bottom: 1px solid var(--rule); }
     .article-columns { padding-block: 2rem 3rem; }
   }
 
-  .article-body { font-size: 1.125rem; line-height: 1.7; }
   .article-body h2 { font-size: 1.625rem; }
 
   /* Text rhythm: more space above a heading than below it */
@@ -69,10 +138,14 @@ const sections = Astro.props.headings.filter((heading) => heading.depth === 2);
   .article-body > :first-child { margin-top: 0; }
 
   /* Images, videos and captions */
-  .article-body > figure { margin: 2rem 0; }
+  .article-body > figure { clear: both; margin: 2rem 0; }
   .article-body :is(img, video) { display: block; max-width: 100%; height: auto; }
   .article-body .portrait img { width: auto; max-height: 32rem; }
   .article-body figcaption { margin-top: .75rem; font-size: .9375rem; line-height: 1.5; color: var(--muted); }
+  .article-body > .work-photo { max-width: 14rem; margin: 1.5rem auto; }
+  @media (min-width: 62rem) {
+    .article-body > .work-photo { float: right; width: 36%; margin: 1.25rem 0 1.5rem 1.5rem; }
+  }
 
   /* Code: inline code wraps, code blocks scroll sideways */
   .article-body code { font-family: var(--mono); font-size: .85em; }
