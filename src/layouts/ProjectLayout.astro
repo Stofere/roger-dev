@@ -1,14 +1,14 @@
 ---
 import type { MarkdownHeading } from 'astro';
+import type { CollectionEntry } from 'astro:content';
 import ProjectContents from '../components/ProjectContents.astro';
 import SiteLayout from './SiteLayout.astro';
-import type { Project } from '../types';
 
 interface Props {
-  frontmatter: Project;
+  project: CollectionEntry<'projects'>['data'];
   headings: MarkdownHeading[]; // Astro collects these from the Markdown file
 }
-const { title, headline, description, tools, result, year, location, highlight, sourceUrl } = Astro.props.frontmatter;
+const { title, headline, description, tools, result, year, location, highlight, sourceUrl } = Astro.props.project;
 const place = [location, year].filter(Boolean).join(' · ');
 const sections = Astro.props.headings.filter((heading) => heading.depth === 2);
 ---

@@ -1,5 +1,4 @@
 ---
-layout: ../../layouts/ProjectLayout.astro
 title: How our TurtleBot used QR codes to park
 headline: Can our robot park inside the red lines?
 description: If one wheel touched the red tape, we lost five points. In a factory, a robot that stops a few centimeters too soon could miss its charger.
