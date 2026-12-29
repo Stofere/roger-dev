@@ -1,0 +1,78 @@
+<form class="suggestion-form" action="/api/suggestions" method="post">
+  <label for="suggestion">What would you like me to write about?</label>
+  <textarea id="suggestion" name="suggestion" rows="4" maxlength="1000" required></textarea>
+  <div class="actions">
+    <button type="submit">Send suggestion</button>
+    <p class="meta" role="status"></p>
+  </div>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.suggestion-form')!;
+  const field = form.querySelector('textarea')!;
+  const button = form.querySelector('button')!;
+  const status = form.querySelector('[role="status"]')!;
+  let sending = false;
+
+  function setSending(value: boolean) {
+    sending = value;
+    field.readOnly = value; // Edits made while sending would be lost when the form clears
+    button.setAttribute('aria-disabled', String(value)); // Unlike disabled, this keeps keyboard focus
+  }
+
+  async function send() {
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: new URLSearchParams([...new FormData(form)] as [string, string][]),
+      });
+      // Only the Worker answers in plain text. A static server may return an HTML page instead.
+      const fromWorker = response.headers.get('Content-Type')?.startsWith('text/plain');
+      if (response.status === 200 && !response.redirected && fromWorker) {
+        form.reset();
+        return 'Thanks! Your suggestion was sent.';
+      }
+      if (response.status === 400) return 'Please write a suggestion of up to 1,000 characters.';
+      if (response.status === 429) return 'Too many suggestions. Please try again in a minute.';
+    } catch { /* The visitor may be offline. */ }
+    return 'Your suggestion could not be sent. Please try again later.';
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (sending) return;
+    setSending(true);
+    status.textContent = 'Sending…';
+    status.textContent = await send();
+    setSending(false);
+  });
+</script>
+
+<style>
+  form { display: grid; gap: .75rem; }
+  textarea {
+    width: 100%;
+    min-height: 7rem;
+    padding: .75rem;
+    border: 1px solid var(--muted);
+    border-radius: 0;
+    background: white;
+    color: inherit;
+    font: inherit;
+    resize: vertical;
+  }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+  button {
+    min-height: 2.75rem;
+    padding: .5rem 1rem;
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    background: var(--ink);
+    color: var(--page);
+    font: 500 1rem/1.25 var(--heading);
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--blue); background: var(--blue); }
+  button[aria-disabled='true'] { opacity: .6; cursor: default; }
+  :is(textarea, button):focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+</style>
