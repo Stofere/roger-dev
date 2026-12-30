@@ -22,7 +22,7 @@ location: Guilin, China
 
 In July 2026, our team of four competed in the Intelligent Robot Task Challenge at Guangxi Normal University’s robotics summer camp in Guilin, China.
 
-Our TurtleBot 4 had to visit stations A, B, and C in that order. At each station, it scanned a QR code. A `3`, for example, meant it had to park in box III. After all three stops, it had to park inside the red square at the finish gate.
+Our TurtleBot 4 had to visit QR stations A, B, and C in that order. At each station, it scanned a QR code. A `3`, for example, meant it had to park in box III. After all three stops, it had to park inside the red square at the finish gate.
 
 <figure>
   <img
@@ -41,7 +41,7 @@ I’m Roger Jeremy, and my teammates were Abraham Cahyadi Ho, Devi Dwi Purwanto,
 
 Abraham and I worked through the code together. We kept switching places, one of us at the laptop and the other looking after the robot.
 
-Devi, our lecturer, specializes in machine learning and taught us the math behind the robot’s rotation. Tiara gave us support and encouragement.
+We were lucky to have a lecturer on our team. Devi specializes in machine learning and taught us the math behind the robot’s rotation. Tiara gave us support and encouragement.
 
 <figure>
   <img
@@ -58,7 +58,7 @@ Devi, our lecturer, specializes in machine learning and taught us the math behin
 
 In our earlier exercises, a Python program sent forward and turning speeds to the robot on `/cmd_vel`. In ROS 2, a named channel like this is called a topic.
 
-We practiced a circle on the classroom floor. In the arena, we chose patterns from a menu called `PILIH POLA`, Indonesian for “choose a pattern.” Option 2 was `Infinity`, a figure eight. Option 3 was `Bintang 5 sudut`, a five-pointed star. RViz, our map viewer, showed the robot’s path as a thin green line.
+We practiced a circle on the classroom floor. In the arena, our program gave us three patterns to choose from. Option 1 was `Kotak 1 m x 1 m`, a square. Option 2 was `Infinity`, a figure eight. Option 3 was `Bintang 5 sudut`, a five-pointed star. We tried options 2 and 3. RViz, our map viewer, showed the robot’s path as a thin green line.
 
 <figure>
   <video
@@ -97,7 +97,18 @@ I used NoMachine on my laptop to connect to the TurtleBot’s Ubuntu desktop. Fr
 
 For mapping, we drove the TurtleBot around the course with the keyboard. Its LiDAR used laser light to measure the distance to the walls. Between scans, the robot kept track of how far it moved and how much it turned. This is called odometry.
 
-The camp’s `gmapping.sh` script started a program that used both readings to draw a map and work out where the robot was on it. Doing both at once is called simultaneous localization and mapping (SLAM).
+I ran the course’s `gmapping.sh` script, and it opened three more terminals. The first used both readings to draw a map and work out where the robot was on it. Doing both at once is called simultaneous localization and mapping (SLAM). The second showed the map in RViz, and the third let me drive the robot with the keyboard.
+
+<figure>
+  <img
+    src="/images/projects/turtlebot/gmapping-terminals.webp"
+    alt="Three terminal views. Terminal 1 runs ./gmapping.sh. Terminal 2 shows the log from slam_toolbox, which builds the map. Terminal 4 shows the driving keys: u, i, o, j, k, l, m, comma, and period."
+    width="1400"
+    height="962"
+    loading="lazy"
+  />
+  <figcaption>From the course slides. Terminal 1 runs <code>gmapping.sh</code>. Terminal 2 builds the map, 3 opens RViz, and 4 shows the keys for driving.</figcaption>
+</figure>
 
 <figure>
   <img
@@ -112,13 +123,44 @@ The camp’s `gmapping.sh` script started a program that used both readings to d
 
 The laser passed right over the tape on the floor. The walls showed up on the map, and the boxes didn’t. Abraham and I had to find the center of each box ourselves.
 
-## When the robot sat still
+## When the robot was glitching
 
-On one practice attempt, `Nav2 is ready for use!` appeared in the terminal. Our robot stayed at the start. The next line said `Waiting for system initialization...`. So we waited, and the robot still didn’t move.
+This was the most annoying problem we had. I ran `nav.py`, and the robot didn’t move.
+
+<figure>
+  <video
+    src="/videos/projects/turtlebot/robot-not-moving.mp4"
+    poster="/videos/projects/turtlebot/robot-not-moving.webp"
+    width="960"
+    height="600"
+    controls
+    playsinline
+    preload="none"
+    aria-label="A handheld recording of a laptop screen. The terminal runs nav.py and stops at “AMCL data has been received.” On the map, the robot stays in the bottom left corner while a clock counts to 1 minute 10 seconds."
+  >
+    <a href="/videos/projects/turtlebot/robot-not-moving.mp4">Watch the robot not moving (16 seconds)</a>
+  </video>
+  <figcaption>The clock starts when I run <code>nav.py</code>, and most of the wait plays at 10× speed. At 1:10, the robot still hasn’t moved.</figcaption>
+</figure>
+
+The last line in the clip, `AMCL data has been received.`, means the program had the robot’s estimated position on the map. `Nav2 is ready for use!` should have come next. More than a minute later, it still hadn’t appeared.
+
+On one practice attempt, `Nav2 is ready for use!` did appear in the terminal. Our robot stayed at the start. The next line said `Waiting for system initialization...`. So we waited, and the robot still didn’t move.
 
 The first message was about Nav2, the software that guides the robot to a goal. The second came from our own program, `nav.py`. It wouldn’t send the robot anywhere until it had laser readings on `/scan` and the robot’s estimated position and heading on `/amcl_pose`. On a different practice run, it printed `System initialization completed.` and then `QR point 1/3`, and the robot could start.
 
 The waiting message didn’t tell me what was wrong. When our robot wouldn’t move, I opened a terminal through NoMachine and ran `ros2 topic list`. Sometimes `/wheel_status`, `/odom`, or `/scan` was missing from the list, most often `/scan`. A topic can be listed without sending any data, so this was only a first check.
+
+<figure>
+  <img
+    src="/images/projects/turtlebot/topic-list.webp"
+    alt="The output of ros2 topic list in two columns. White boxes mark the camera topics, /odom, /scan, and three wheel topics."
+    width="1231"
+    height="613"
+    loading="lazy"
+  />
+  <figcaption>The camp manual told us to wait for this full list. The boxes mark topics to look for, including <code>/odom</code>, <code>/scan</code>, and <code>/wheel_status</code>.</figcaption>
+</figure>
 
 I thought the robot’s computer might be getting too hot.
 
@@ -133,9 +175,16 @@ I thought the robot’s computer might be getting too hot.
     preload="none"
     aria-label="A student holds a TurtleBot 4 up to the vent of a tall white air conditioner and smiles at the camera. The camera moves closer to show the battery’s plug hanging loose."
   >
+    <track
+      src="/videos/projects/turtlebot/cooling-the-robot.en.vtt"
+      kind="subtitles"
+      srclang="en"
+      label="English"
+      default
+    />
     <a href="/videos/projects/turtlebot/cooling-the-robot.mp4">Watch the robot cool down (9 seconds)</a>
   </video>
-  <figcaption>Cooling the TurtleBot in front of the lab’s air conditioner, with its battery unplugged.</figcaption>
+  <figcaption>Cooling the TurtleBot in front of the lab’s air conditioner, with its battery unplugged. The sound is from later in the same recording.</figcaption>
 </figure>
 
 So I took my time and restarted the robot in this order:
@@ -146,7 +195,7 @@ So I took my time and restarted the robot in this order:
 4. Hold it in front of the lab’s air conditioner to cool.
 5. Plug the battery back in, power up, and wait two to three minutes before reconnecting through NoMachine.
 
-The robot in the clip had been running since 10 in the morning. Someone asked who was more tired, the robot or the human. The answer was the robot.
+The robot in the clip had been running since 10 in the morning, and we recorded this at 6 p.m. You can hear someone ask who was more tired, the robot or the human. The answer was the robot.
 
 <figure>
   <img
@@ -156,8 +205,21 @@ The robot in the clip had been running since 10 in the morning. Someone asked wh
     height="900"
     loading="lazy"
   />
-  <figcaption>The camp’s TurtleBot 4 with its computer tray pulled out. I believe the computer is an NVIDIA Jetson, because the robot’s desktop had Jetson shortcuts. The blue battery sits on top, next to the round LiDAR.</figcaption>
+  <figcaption>The camp’s TurtleBot 4 with its computer tray pulled out. The blue battery sits on top, next to the round LiDAR.</figcaption>
 </figure>
+
+<figure class="work-photo">
+  <img
+    src="/images/projects/turtlebot/jetson-evidence.webp"
+    alt="A desktop with NVIDIA’s green eye logo as its wallpaper. Below it are two shortcuts up close, Jetson Support Forums and Jetson Developer Zone, and a top bar with an NVIDIA icon that says 25W."
+    width="600"
+    height="686"
+    loading="lazy"
+  />
+  <figcaption>The robot’s desktop on a camp slide, two of its shortcuts up close, and the NVIDIA icon from our own robot’s screen.</figcaption>
+</figure>
+
+Fun fact: a <a href="https://turtlebot.github.io/turtlebot4-user-manual/overview/features.html" target="_blank" rel="noopener">standard TurtleBot 4</a> uses a Raspberry Pi 4B. I believe ours used an NVIDIA Jetson instead, because its desktop had Jetson shortcuts and an NVIDIA icon that showed the power mode, `25W`. I forgot to check the exact model on the robot itself.
 
 The camp’s startup slide said a steady green light meant startup was complete. The light couldn’t tell us whether data was reaching `nav.py`. When I checked the topic list again, the missing topics were back and we could continue practicing. These steps changed several things at once, so I can’t say for certain that heat was the cause.
 
@@ -212,6 +274,10 @@ In that version of `nav.py`, `0` meant the camera hadn’t read a code in 10 sec
 
 Sometimes the TurtleBot turned too far or stopped close to the tape. We checked `xy_goal_tolerance`, the setting that tells Nav2 how close is close enough. Our first setup allowed the robot to stop up to 25 cm from the target. Later, we cut that to 8 cm.
 
+That made parking slower. The robot had to move slowly for the last few centimeters, and sometimes it turned back to get closer. In a simulation after the camp, parking took about 5 seconds with 8 cm and 3 seconds with 25 cm. But the robot also stopped about 10 cm from the target instead of 25, and a wheel on the tape cost five points.
+
+Another delay came from `nav.py` itself. Before every goal, it asked Nav2 whether it was ready. That check takes 4 seconds, even when Nav2 has been running the whole time. Asking once at the start would have saved 28 seconds per run.
+
 ## The run
 
 With the TurtleBot at the start gate, I launched `nav.py` from the remote terminal. From there, the robot drove on its own.
@@ -235,13 +301,11 @@ In round two, the robot parked in **box II, then III, then I**. The students beh
 
 The video at the top opens with our last stop, **box I**. Watch the gap between the wheels and the tape. The robot slows down and turns a little at a time until it faces the right way. One student puts both hands on his head.
 
-## Helping another team
+## Another team had the same problem
 
-At the competition, another team’s robot sat still, just as ours had in practice. The cause may have been different, but I helped them try the same steps, from powering down and disconnecting the battery to waiting after startup.
+At the competition, another team’s robot wouldn’t move, just like ours in practice. In my opinion, these robots had a lot of bugs. The cause may have been different, but I helped them try the same steps, from powering down and unplugging the battery to waiting after startup.
 
-Their team went on to complete the course from start to finish and earn Third Prize. The credit is all theirs.
-
-My own lesson from the camp was to keep reading after `Nav2 is ready for use!` and check the data our program was waiting for.
+Luckily, it worked. That’s the power of cooling the robot’s computer, hahaha.
 
 ## The result
 
