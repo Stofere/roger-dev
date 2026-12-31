@@ -39,7 +39,7 @@ Our TurtleBot 4 had to visit QR stations A, B, and C in that order. At each stat
 
 I’m Roger Jeremy, and my teammates were Abraham Cahyadi Ho, Devi Dwi Purwanto, and Tiara Sawitri.
 
-Abraham and I worked through the code together. We kept switching places, one of us at the laptop and the other looking after the robot.
+Abraham and I worked through the code together with AI assisted. We kept switching places, one of us at the laptop and the other looking after the robot.
 
 We were lucky to have a lecturer on our team. Devi specializes in machine learning and taught us the math behind the robot’s rotation. Tiara gave us support and encouragement.
 
@@ -58,7 +58,7 @@ We were lucky to have a lecturer on our team. Devi specializes in machine learni
 
 In our earlier exercises, a Python program sent forward and turning speeds to the robot on `/cmd_vel`. In ROS 2, a named channel like this is called a topic.
 
-We practiced a circle on the classroom floor. In the arena, our program gave us three patterns to choose from. Option 1 was `Kotak 1 m x 1 m`, a square. Option 2 was `Infinity`, a figure eight. Option 3 was `Bintang 5 sudut`, a five-pointed star. We tried options 2 and 3. RViz, our map viewer, showed the robot’s path as a thin green line.
+We practiced make the robot moves into a circle on the classroom floor. In the arena, our practicing program provides three patterns to choose from. Option 1 was `Kotak 1 m x 1 m`, a square. Option 2 was `Infinity`, an infinity symbol. Option 3 was `Bintang 5 sudut`, a five-pointed star. We tried options 2 and 3. RViz, our map viewer, showed the robot’s path as a thin green line.
 
 <figure>
   <video
@@ -76,13 +76,9 @@ We practiced a circle on the classroom floor. In the arena, our program gave us 
   <figcaption>From left to right, part of a circle, a figure eight at 2× speed, and a star at 2.5× speed. Follow the blue battery to see the robot turn.</figcaption>
 </figure>
 
-Our star code repeated two steps five times. The robot drove in a straight line, then turned 144 degrees. If a turn stopped too early, the next line would start in the wrong direction.
-
-Turning mattered again at the QR stations, where the robot had to stop with its camera facing the code.
-
 ## How we mapped the course
 
-I used NoMachine on my laptop to connect to the TurtleBot’s Ubuntu desktop. From there, I ran ROS 2 commands in the robot’s terminal and watched the map take shape in RViz.
+I used NoMachine on laptop to connect to the TurtleBot’s Ubuntu desktop. From there, I ran ROS 2 commands in the robot’s terminal and watched the map take shape in RViz.
 
 <figure class="work-photo">
   <img
@@ -95,7 +91,7 @@ I used NoMachine on my laptop to connect to the TurtleBot’s Ubuntu desktop. Fr
   <figcaption>Abraham and I at the robotics camp in Guilin.</figcaption>
 </figure>
 
-For mapping, we drove the TurtleBot around the course with the keyboard. Its LiDAR used laser light to measure the distance to the walls. Between scans, the robot kept track of how far it moved and how much it turned. This is called odometry.
+For mapping, we drove the TurtleBot around the arena map with the keyboard. Its LiDAR used laser light to measure the distance to the walls. Between scans, the robot kept track of how far it moved and how much it turned. This is called odometry.
 
 I ran the course’s `gmapping.sh` script, and it opened three more terminals. The first used both readings to draw a map and work out where the robot was on it. Doing both at once is called simultaneous localization and mapping (SLAM). The second showed the map in RViz, and the third let me drive the robot with the keyboard.
 
@@ -121,7 +117,7 @@ I ran the course’s `gmapping.sh` script, and it opened three more terminals. T
   <figcaption>The black outline shows the walls. All three parking boxes appear as open space on the map.</figcaption>
 </figure>
 
-The laser passed right over the tape on the floor. The walls showed up on the map, and the boxes didn’t. Abraham and I had to find the center of each box ourselves.
+The laser passed right over the tape on the floor. The walls showed up on the map, and the boxes didn’t. My team and I had to find the center of each box ourselves.
 
 ## When the robot was glitching
 
@@ -159,7 +155,7 @@ The waiting message didn’t tell me what was wrong. When our robot wouldn’t m
     height="613"
     loading="lazy"
   />
-  <figcaption>The camp manual told us to wait for this full list. The boxes mark topics to look for, including <code>/odom</code>, <code>/scan</code>, and <code>/wheel_status</code>.</figcaption>
+  <figcaption>The manual guide book from the course told us to wait for this full list. The boxes mark topics to look for, including <code>/odom</code>, <code>/scan</code>, and <code>/wheel_status</code>.</figcaption>
 </figure>
 
 I thought the robot’s computer might be getting too hot.
@@ -173,7 +169,7 @@ I thought the robot’s computer might be getting too hot.
     controls
     playsinline
     preload="none"
-    aria-label="A student holds a TurtleBot 4 up to the vent of a tall white air conditioner and smiles at the camera. The camera moves closer to show the battery’s plug hanging loose."
+    aria-label="Roger Jeremy holds a TurtleBot 4 up to the vent of a tall white air conditioner and smiles at the camera. The camera moves closer to show the battery’s plug hanging loose."
   >
     <track
       src="/videos/projects/turtlebot/cooling-the-robot.en.vtt"
@@ -184,7 +180,7 @@ I thought the robot’s computer might be getting too hot.
     />
     <a href="/videos/projects/turtlebot/cooling-the-robot.mp4">Watch the robot cool down (9 seconds)</a>
   </video>
-  <figcaption>Cooling the TurtleBot in front of the lab’s air conditioner, with its battery unplugged. The sound is from later in the same recording.</figcaption>
+  <figcaption>Cooling the TurtleBot in front of the lab’s air conditioner, with its battery unplugged due to overheating. The sound is from later in the same recording.</figcaption>
 </figure>
 
 So I took my time and restarted the robot in this order:
@@ -195,7 +191,7 @@ So I took my time and restarted the robot in this order:
 4. Hold it in front of the lab’s air conditioner to cool.
 5. Plug the battery back in, power up, and wait two to three minutes before reconnecting through NoMachine.
 
-The robot in the clip had been running since 10 in the morning, and we recorded this at 6 p.m. You can hear someone ask who was more tired, the robot or the human. The answer was the robot.
+The robot in the clip had been running since 10 in the morning, and we recorded this at 6 p.m. You can hear someone ask who was more tired, the robot or the human. The answer was the robot, lol.
 
 <figure>
   <img
@@ -219,9 +215,7 @@ The robot in the clip had been running since 10 in the morning, and we recorded 
   <figcaption>The robot’s desktop on a camp slide, two of its shortcuts up close, and the NVIDIA icon from our own robot’s screen.</figcaption>
 </figure>
 
-Fun fact: a <a href="https://turtlebot.github.io/turtlebot4-user-manual/overview/features.html" target="_blank" rel="noopener">standard TurtleBot 4</a> uses a Raspberry Pi 4B. I believe ours used an NVIDIA Jetson instead, because its desktop had Jetson shortcuts and an NVIDIA icon that showed the power mode, `25W`. I forgot to check the exact model on the robot itself.
-
-The camp’s startup slide said a steady green light meant startup was complete. The light couldn’t tell us whether data was reaching `nav.py`. When I checked the topic list again, the missing topics were back and we could continue practicing. These steps changed several things at once, so I can’t say for certain that heat was the cause.
+Fun fact: a <a href="https://turtlebot.github.io/turtlebot4-user-manual/overview/features.html" target="_blank" rel="noopener">standard TurtleBot 4</a> uses a Raspberry Pi 4B. I believe this robot used an NVIDIA Jetson instead, because when I remoted it, its desktop had Jetson shortcuts and an NVIDIA icon that showed the power mode, `25W`. I forgot to check the exact model on the robot itself.
 
 ## How we measured the waypoints
 
@@ -231,7 +225,7 @@ At each box, we aimed for the center and turned the robot to face the QR code. D
 
 Then we read the robot’s position and rotation on the map. Rotation comes as three angles. Roll is the turn around the X axis, pitch is the turn around Y, and yaw is the turn around Z, the vertical axis. Devi taught us how to work them out in degrees.
 
-Our robot stayed on a flat floor, so each goal needed only three numbers. I wrote them in `coordinates.csv` as `[x, y, yaw]`. The `x` and `y` values give the position in meters. The `yaw` value is the heading, which tells the robot which way to face.
+Our robot stayed on a flat floor, so each goal needed only three numbers. We wrote them in `coordinates.csv` as `[x, y, yaw]`. The `x` and `y` values give the position in meters. The `yaw` value is the heading, which tells the robot which way to face.
 
 <figure>
   <img
@@ -297,9 +291,7 @@ In the example below, the robot read `1` at the **second QR station** and said �
   <figcaption>The terminal shows <code>QR result at point 2: 1</code>. The next goal, <code>[1.02, -0.73, 0]</code>, matches the box I entry in <code>coordinates.csv</code>.</figcaption>
 </figure>
 
-In round two, the robot parked in **box II, then III, then I**. The students behind the course clapped when it stopped in box III.
-
-The video at the top opens with our last stop, **box I**. Watch the gap between the wheels and the tape. The robot slows down and turns a little at a time until it faces the right way. One student puts both hands on his head.
+The video at the top opens with our last stop, **box I**. Watch the gap between the wheels and the tape. The robot slows down and turns a little at a time until it faces the right way.
 
 ## Another team had the same problem
 
