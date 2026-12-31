@@ -1,6 +1,5 @@
 ---
 import SocialLinks from '../components/SocialLinks.astro';
-import SuggestionForm from '../components/SuggestionForm.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { getPublishedProjects } from '../projects';
 
@@ -49,11 +48,6 @@ const projects = (await getPublishedProjects()).map(({ id, data }) => ({ url: `/
       ))}
     </div>
   </section>
-
-  <section class="columns suggestions" aria-labelledby="suggestions-title">
-    <h2 id="suggestions-title">Suggest an article</h2>
-    <SuggestionForm />
-  </section>
 </SiteLayout>
 
 <style>
@@ -61,7 +55,7 @@ const projects = (await getPublishedProjects()).map(({ id, data }) => ({ url: `/
   .bio p + p { margin-top: 1rem; }
   .bio p:last-child { color: var(--muted); }
 
-  .projects, .suggestions { grid-template-columns: 4fr 8fr; padding-block: 4rem; }
+  .projects { grid-template-columns: 4fr 8fr; padding-block: 4rem; }
   .project-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 2rem; }
   article { display: flex; flex-direction: column; border-top: 1px solid var(--ink); padding-top: 1rem; }
   article:only-child { grid-column: 1 / -1; } /* A single project uses the full width */
@@ -86,12 +80,11 @@ const projects = (await getPublishedProjects()).map(({ id, data }) => ({ url: `/
   /* Keep both links above the title link that covers the project photo. */
   .project-actions a { position: relative; text-decoration: none; }
   .project-actions a:is(:hover, :focus-visible) { text-decoration: underline; }
-  .suggestions { border-top: 1px solid var(--rule); }
   .details::before { content: ''; flex-basis: 100%; border-top: 1px solid var(--rule); margin-block: 1rem .25rem; }
 
   @media (max-width: 48rem) {
-    .projects, .project-grid, .suggestions { grid-template-columns: 1fr; }
-    .projects, .suggestions { padding-block: 3rem; }
+    .projects, .project-grid { grid-template-columns: 1fr; }
+    .projects { padding-block: 3rem; }
   }
 </style>
 
