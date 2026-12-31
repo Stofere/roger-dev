@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { parse } from 'ultrahtml';
 import { querySelectorAll } from 'ultrahtml/selector';
+import { email } from '../src/contact.ts';
 
 function page(path) {
   return parse(readFileSync(join(path, 'index.html'), 'utf8'));
@@ -14,20 +15,10 @@ function links(document, selector) {
   return querySelectorAll(document, selector).map(link => link.attributes.href);
 }
 
-test('visitors can send a suggestion directly without giving contact details', () => {
+test('visitors reach Roger by email, because a static site cannot receive a posted form', () => {
   const home = page('dist');
-  const [form] = querySelectorAll(home, 'form[action="/api/suggestions"]');
-  assert.ok(form, 'Missing the article suggestion form');
-  assert.equal(form.attributes.method.toLowerCase(), 'post');
-  const [field] = querySelectorAll(form, 'textarea[name="suggestion"]');
-  assert.ok(field.attributes.id);
-  assert.ok(querySelectorAll(form, 'label').some(label => label.attributes.for === field.attributes.id));
-  assert.ok('required' in field.attributes);
-  assert.equal(field.attributes.maxlength, '1000');
-  assert.equal(querySelectorAll(form, 'input[type="email"]').length, 0);
-  assert.equal(querySelectorAll(form, 'button[type="submit"]').length, 1);
-  assert.equal(querySelectorAll(form, '[role="status"]').length, 1);
-  assert.ok(links(home, 'a[href^="mailto:"]').every(href => !href.includes('?subject=')));
+  assert.equal(querySelectorAll(home, 'form[method="post"]').length, 0);
+  assert.deepEqual([...new Set(links(home, 'a[href^="mailto:"]'))], ['mailto:' + email]);
 });
 
 test('the homepage links to published articles with working section links and media', () => {
