@@ -12,7 +12,7 @@ highlight:
   poster: /videos/projects/turtlebot/round-two-parking.webp
   width: 960
   height: 1344
-  label: Our TurtleBot 4 parks in boxes I and III in round two. A student puts both hands on his head as the robot turns in box I. Students clap when it parks in box III.
+  label: Our TurtleBot 4 parks in boxes I and III in round two.
 result: We got second place in the Intelligent Robot Task Challenge
 year: 2026
 location: Guilin, China
@@ -37,11 +37,19 @@ Our TurtleBot 4 had to visit QR stations A, B, and C in that order. At each stat
 
 ## Our team
 
-I’m Roger Jeremy, and my teammates were Abraham Cahyadi Ho, Devi Dwi Purwanto, and Tiara Sawitri.
+I’m Roger Jeremy, and my teammates are Abraham Cahyadi Ho, Devi Dwi Purwanto, and Tiara Sawitri.
 
-Abraham and I worked through the code together with AI assisted. We kept switching places, one of us at the laptop and the other looking after the robot.
+Abraham and I were responsible for writing the code that makes the robot to drive autonomously.
 
-We were lucky to have a lecturer on our team. Devi specializes in machine learning and taught us the math behind the robot’s rotation. Tiara gave us support and encouragement.
+One of our team members was also responsible for making sure that the robot correct starting position, and ready to operate.
+
+Mrs. Devi is responsible for reviewing the program code we wrote to ensure that it followed the instructions given in this course. She also helps us determine the robot's direction of movement and the angle of rotation so that it can reach the target destination.
+
+Tiara supported and encouraged us throughout this project.
+
+
+
+
 
 <figure>
   <img
@@ -114,7 +122,7 @@ I ran the course’s `gmapping.sh` script, and it opened three more terminals. T
     height="660"
     loading="lazy"
   />
-  <figcaption>The black outline shows the walls. All three parking boxes appear as open space on the map.</figcaption>
+  <figcaption>The result of mapping with Slam Toolbox and RViz2. The black outline shows the walls. All three parking boxes appear as open space on the map.</figcaption>
 </figure>
 
 The laser passed right over the tape on the floor. The walls showed up on the map, and the boxes didn’t. My team and I had to find the center of each box ourselves.
@@ -157,6 +165,8 @@ The waiting message didn’t tell me what was wrong. When our robot wouldn’t m
   />
   <figcaption>The manual guide book from the course told us to wait for this full list. The boxes mark topics to look for, including <code>/odom</code>, <code>/scan</code>, and <code>/wheel_status</code>.</figcaption>
 </figure>
+
+The funny thing here is this method is totally work for this robot's glitch, so the services it would appears, even this method is simpler, but it cannot be underestimated xD.
 
 I thought the robot’s computer might be getting too hot.
 
@@ -219,11 +229,20 @@ Fun fact: a <a href="https://turtlebot.github.io/turtlebot4-user-manual/overview
 
 ## How we measured the waypoints
 
-During practice, Abraham and I measured each stop, or waypoint, using the TurtleBot itself. We put it in the start area, and I ran `ros2 run teleop_twist_keyboard teleop_twist_keyboard` in the robot’s terminal. Then I drove it slowly with the keyboard.
+During practice, Abraham and I measured each stop, or waypoint, using the TurtleBot itself. We put it in the start area, and I ran `ros2 run teleop_twist_keyboard teleop_twist_keyboard` and `ros2 run tf2_ros tf2_echo map base_link` in the robot’s terminal. 
+
+### What are these function for?
+
+`ros2 run teleop_twist_keyboard teleop_twist_keyboard` here's for controlling the robot with keyboard.
+
+`ros2 run tf2_ros tf2_echo [source_frame] [target_frame]` 
+We filled the source frame `map` and target frame `base_link` here's for checking the robot location specification in X, Y, Z, Roll, Pitch, and Yaw. But we just need the X, Y, and Yaw here.
+
+Then I drove it slowly with the keyboard.
 
 At each box, we aimed for the center and turned the robot to face the QR code. Driving it there took time, but it let us check that the whole robot fit inside the red lines.
 
-Then we read the robot’s position and rotation on the map. Rotation comes as three angles. Roll is the turn around the X axis, pitch is the turn around Y, and yaw is the turn around Z, the vertical axis. Devi taught us how to work them out in degrees.
+Then we read the robot’s position and rotation on the map. Rotation comes as three angles. Roll is the turn around the X axis, pitch is the turn around Y, and yaw is the turn around Z, the vertical axis. Mrs. Devi taught us how to work them out in degrees.
 
 Our robot stayed on a flat floor, so each goal needed only three numbers. We wrote them in `coordinates.csv` as `[x, y, yaw]`. The `x` and `y` values give the position in meters. The `yaw` value is the heading, which tells the robot which way to face.
 
