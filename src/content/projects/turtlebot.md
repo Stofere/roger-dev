@@ -39,11 +39,11 @@ Our TurtleBot 4 had to visit QR stations A, B, and C in that order. At each stat
 
 I’m Roger Jeremy, and my teammates are Abraham Cahyadi Ho, Devi Dwi Purwanto, and Tiara Sawitri.
 
-Abraham and I were responsible for writing the code that makes the robot to drive autonomously.
+Abraham and I wrote the code that makes the robot to drive autonomously.
 
-One of our team members was also responsible for making sure that the robot correct starting position, and ready to operate.
+One of our team members also made sure the robot was in the correct position, ready to operate, and monitor its condition.
 
-Mrs. Devi is responsible for reviewing the program code we wrote to ensure that it followed the instructions given in this course. She also helps us determine the robot's direction of movement and the angle of rotation so that it can reach the target destination.
+Mrs. Devi reviewed our code to ensure it followed the course instruction. She also helped us determine which direction the robot should turn and how many degress to reach its destination.
 
 Tiara supported and encouraged us throughout this project.
 
