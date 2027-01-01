@@ -140,7 +140,7 @@ const sections = Astro.props.headings.filter((heading) => heading.depth === 2);
   /* Images, videos and captions */
   .article-body > figure { clear: both; margin: 2rem 0; }
   .article-body :is(img, video) { display: block; max-width: 100%; height: auto; }
-  .article-body .portrait img { width: auto; max-height: 32rem; }
+  .article-body .portrait :is(img, video) { width: auto; max-height: 32rem; }
   .article-body figcaption { margin-top: .75rem; font-size: .9375rem; line-height: 1.5; color: var(--muted); }
   .article-body > .work-photo { max-width: 14rem; margin: 1.5rem auto; }
   @media (min-width: 62rem) {
