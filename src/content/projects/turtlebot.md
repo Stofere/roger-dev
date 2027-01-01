@@ -101,7 +101,13 @@ I used NoMachine on laptop to connect to the TurtleBot’s Ubuntu desktop. From 
 
 For mapping, we drove the TurtleBot around the arena map with the keyboard. Its LiDAR used laser light to measure the distance to the walls. Between scans, the robot kept track of how far it moved and how much it turned. This is called odometry.
 
-I ran the course’s `gmapping.sh` script, and it opened three more terminals. The first used both readings to draw a map and work out where the robot was on it. Doing both at once is called simultaneous localization and mapping (SLAM). The second showed the map in RViz, and the third let me drive the robot with the keyboard.
+I ran the course’s `gmapping.sh` script, and it opened three more terminals.
+
+The first ran SLAM Toolbox, the ROS 2 package that makes the map. It used both readings to draw the walls and work out where the robot was at the same time. That’s called simultaneous localization and mapping (SLAM).
+
+The second opened RViz2, the ROS 2 version of RViz. It doesn’t make the map. It shows what the robot sends, such as the map, the laser readings, and the robot’s position.
+
+The third let me drive the robot with the keyboard.
 
 <figure>
   <img
@@ -122,7 +128,7 @@ I ran the course’s `gmapping.sh` script, and it opened three more terminals. T
     height="660"
     loading="lazy"
   />
-  <figcaption>The result of mapping with Slam Toolbox and RViz2. The black outline shows the walls. All three parking boxes appear as open space on the map.</figcaption>
+  <figcaption>The result of mapping with SLAM Toolbox and RViz2. The black outline shows the walls. All three parking boxes appear as open space on the map.</figcaption>
 </figure>
 
 The laser passed right over the tape on the floor. The walls showed up on the map, and the boxes didn’t. My team and I had to find the center of each box ourselves.
@@ -149,11 +155,31 @@ This was the most annoying problem we had. I ran `nav.py`, and the robot didn’
 
 The last line in the clip, `AMCL data has been received.`, means the program had the robot’s estimated position on the map. `Nav2 is ready for use!` should have come next. More than a minute later, it still hadn’t appeared.
 
-On one practice attempt, `Nav2 is ready for use!` did appear in the terminal. Our robot stayed at the start. The next line said `Waiting for system initialization...`. So we waited, and the robot still didn’t move.
+Another time, the robot didn’t move again, but the terminal stopped at a different line.
+
+<figure>
+  <video
+    src="/videos/projects/turtlebot/robot-not-moving-again.mp4"
+    poster="/videos/projects/turtlebot/robot-not-moving-again.webp"
+    width="960"
+    height="600"
+    controls
+    playsinline
+    preload="none"
+    aria-label="A second handheld recording of a laptop screen. The terminal runs nav.py, prints “Nav2 is ready for use!”, and stops at “Waiting for system initialization...”. On the map, the robot stays in the bottom left corner while a clock counts to 1 minute 10 seconds."
+  >
+    <a href="/videos/projects/turtlebot/robot-not-moving-again.mp4">Watch the robot not moving again (17 seconds)</a>
+  </video>
+  <figcaption>This clip also plays most of the wait at 10× speed. At 1:10, the terminal still says <code>Waiting for system initialization...</code>.</figcaption>
+</figure>
+
+This time, `Nav2 is ready for use!` did appear. The next line said `Waiting for system initialization...`. So we waited, and the robot still didn’t move.
 
 The first message was about Nav2, the software that guides the robot to a goal. The second came from our own program, `nav.py`. It wouldn’t send the robot anywhere until it had laser readings on `/scan` and the robot’s estimated position and heading on `/amcl_pose`. On a different practice run, it printed `System initialization completed.` and then `QR point 1/3`, and the robot could start.
 
-The waiting message didn’t tell me what was wrong. When our robot wouldn’t move, I opened a terminal through NoMachine and ran `ros2 topic list`. Sometimes `/wheel_status`, `/odom`, or `/scan` was missing from the list, most often `/scan`. A topic can be listed without sending any data, so this was only a first check.
+The line `amcl/get_state service not available, waiting...` looks like the problem, but it isn’t. AMCL is the program that works out where the robot is on the map. When this line appeared, `nav.py` hadn’t found it yet. A moment later it did. We know that because `Nav2 is ready for use!` can’t appear until AMCL answers. What never came was the robot’s position. In the first clip, `AMCL data has been received.` shows that it arrived. In this one, that line is missing.
+
+`Waiting for system initialization...` didn’t tell me what was wrong. When our robot wouldn’t move, I opened a terminal through NoMachine and ran `ros2 topic list`. Sometimes `/wheel_status`, `/odom`, or `/scan` was missing from the list, most often `/scan`. A topic can be listed without sending any data, so this was only a first check.
 
 <figure>
   <img
@@ -289,15 +315,53 @@ Sometimes the TurtleBot turned too far or stopped close to the tape. We checked 
 
 That made parking slower. The robot had to move slowly for the last few centimeters, and sometimes it turned back to get closer. In a simulation after the camp, parking took about 5 seconds with 8 cm and 3 seconds with 25 cm. But the robot also stopped about 10 cm from the target instead of 25, and a wheel on the tape cost five points.
 
+<figure class="work-photo">
+  <video
+    src="/videos/projects/turtlebot/turning-at-the-qr-station.mp4"
+    poster="/videos/projects/turtlebot/turning-at-the-qr-station.webp"
+    width="478"
+    height="850"
+    controls
+    playsinline
+    preload="none"
+    aria-label="Seen from above, a TurtleBot 4 leaves the start square and drives to the first QR station. There it turns left and right several times before it faces the QR code on the wall."
+  >
+    <a href="/videos/projects/turtlebot/turning-at-the-qr-station.mp4">Watch the robot turning at the QR station (25 seconds)</a>
+  </video>
+  <figcaption>A practice drive from the start to QR station A, at normal speed.</figcaption>
+</figure>
+
+In this practice clip, the robot reaches the first QR station after about 8 seconds. Then it takes about 15 more seconds just to face the QR code. It starts turning toward the code four times. Three times, it turns away again, drives a little closer, and starts over.
+
+The clip doesn’t show which setting was loaded, but this is what can happen with 8 cm. The robot drives to the spot first, then turns. While it turns, its estimate of its own position can shift by a few centimeters. If that puts it more than 8 cm away, it has to drive closer and turn again. In the simulation, that happened at 28 of 112 stops with 8 cm, and at only 5 of 112 with 25 cm.
+
+`yaw_goal_tolerance` is the setting for the angle. We made it stricter too, from about 14 degrees to 9. The last turn had to be more exact, which added about 1 second to each stop in the simulation.
+
 Another delay came from `nav.py` itself. Before every goal, it asked Nav2 whether it was ready. That check takes 4 seconds, even when Nav2 has been running the whole time. Asking once at the start would have saved 28 seconds per run.
 
 ## The run
 
-With the TurtleBot at the start gate, I launched `nav.py` from the remote terminal. From there, the robot drove on its own.
+With the TurtleBot at the start gate, I launched `nav.py` from the remote terminal. From there, the robot drove on its own. Here’s our whole second round, from the start square to the finish.
+
+<figure class="portrait">
+  <video
+    src="/videos/projects/turtlebot/round-two-full-run.mp4"
+    poster="/videos/projects/turtlebot/round-two-full-run.webp"
+    width="480"
+    height="864"
+    controls
+    playsinline
+    preload="none"
+    aria-label="Our TurtleBot 4 drives the whole course in round two. It leaves the start square, stops at three QR stations, parks in a red box after each one, and ends inside the red square at the finish."
+  >
+    <a href="/videos/projects/turtlebot/round-two-full-run.mp4">Watch our whole second round (2 minutes 44 seconds)</a>
+  </video>
+  <figcaption>Round two from start to finish, with no cuts.</figcaption>
+</figure>
 
 The program kept two lists of waypoints. One told the robot where to stop to read each QR code. The other held the parking spots for boxes I, II, and III.
 
-In the example below, the robot read `1` at the **second QR station** and said “Test number one qualified.” The program looked up **box I** in the parking list and sent its position and angle to Nav2. Once the robot parked, it said it had arrived.
+In the practice run below, the robot read `1` at the **second QR station** and said “Test number one qualified.” The program looked up **box I** in the parking list and sent its position and angle to Nav2. Once the robot parked, it said it had arrived.
 
 <figure>
   <img
@@ -314,7 +378,7 @@ The video at the top opens with our last stop, **box I**. Watch the gap between 
 
 ## Another team had the same problem
 
-At the competition, another team’s robot wouldn’t move, just like ours in practice. In my opinion, these robots had a lot of bugs. The cause may have been different, but I helped them try the same steps, from powering down and unplugging the battery to waiting after startup.
+At the competition, another team’s robot wouldn’t move, just like ours in practice. In my opinion, these components inside robots had a lot of bugs. The cause may have been different, but I helped them try the same steps, from powering down and unplugging the battery to waiting after startup.
 
 Luckily, it worked. That’s the power of cooling the robot’s computer, hahaha.
 
