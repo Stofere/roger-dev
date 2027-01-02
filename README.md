@@ -57,6 +57,16 @@ Write the article here.
 The homepage lists projects by year, newest first, then by ID. Undated projects
 come last. Both the homepage and article routes use [the same query](src/projects.ts).
 
+## Add a freelance website
+
+Create a Markdown file in [src/content/websites](src/content/websites) with the
+same fields as [Protego](src/content/websites/protego-detailing.md). The
+homepage shows it under Freelance Websites and links to the live site. It has no
+page of its own.
+
+Put the screenshot in `public/images/websites/`. A 3:2 picture, for example
+1440 × 960, is shown without cropping. Set `draft: true` to hide the website.
+
 ## If editing needs change
 
 Git keeps the revision history. A Git-based editor can write to these same files
