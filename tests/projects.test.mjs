@@ -23,7 +23,7 @@ test('visitors reach Roger by email, because a static site cannot receive a post
 
 test('the homepage links to published articles with working section links and media', () => {
   const home = page('dist');
-  const projects = links(home, 'h3 a');
+  const projects = links(home, 'h3 a[href^="/projects/"]');
   assert.ok(projects.includes('/projects/turtlebot'), 'Missing the published TurtleBot URL');
 
   const articles = projects.map(url => page(join('dist', url)));
@@ -47,13 +47,14 @@ function sampleSite(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   cpSync('src', join(root, 'src'), {
     recursive: true,
-    filter: path => resolve(path) !== resolve('src/content/projects'),
+    filter: path => resolve(path) !== resolve('src/content'),
   });
   for (const file of ['astro.config.mjs', 'package.json', 'tsconfig.json']) {
     cpSync(file, join(root, file));
   }
   const projects = join(root, 'src/content/projects');
-  mkdirSync(projects, { recursive: true });
+  const websites = join(root, 'src/content/websites');
+  for (const folder of [projects, websites]) mkdirSync(folder, { recursive: true });
   return {
     add(id, fields = '') {
       writeFileSync(join(projects, id + '.md'), `---
@@ -64,6 +65,21 @@ ${fields}
 ---
 ## Background
 `);
+    },
+    addWebsite(id, fields) {
+      const website = {
+        title: id,
+        description: 'Sample description',
+        url: `https://${id}.example/`,
+        tools: ['Astro'],
+        image: '/images/example.webp',
+        imageAlt: 'Sample screenshot',
+        year: 2026,
+        location: 'Sample city',
+        ...fields,
+      };
+      // JSON is valid YAML, so a test can replace any single field.
+      writeFileSync(join(websites, id + '.md'), `---\n${JSON.stringify(website)}\n---\n`);
     },
     build: () => execSync('npm run build', { cwd: root, stdio: 'pipe' }),
     output: join(root, 'dist'),
@@ -79,7 +95,7 @@ test('projects sort by year and ID, and drafts have neither a link nor a page', 
   site.add('unpublished', 'draft: true');
   site.build();
 
-  assert.deepEqual(links(page(site.output), 'h3 a'), [
+  assert.deepEqual(links(page(site.output), 'h3 a[href^="/projects/"]'), [
     '/projects/alpha', '/projects/beta', '/projects/older', '/projects/undated',
   ]);
   const article = page(join(site.output, 'projects/alpha'));
@@ -98,6 +114,36 @@ for (const [reason, fields, error] of [
   test('the build rejects ' + reason, t => {
     const site = sampleSite(t);
     site.add('invalid', fields);
+    assert.throws(site.build, error);
+  });
+}
+
+test('freelance websites link to the live site, newest first, and drafts are left out', t => {
+  const site = sampleSite(t);
+  site.addWebsite('older', { year: 2025 });
+  site.addWebsite('newer', { year: 2026 });
+  site.addWebsite('unpublished', { draft: true });
+  site.build();
+
+  const sites = new Set(links(page(site.output), '#websites a'));
+  assert.deepEqual([...sites], ['https://newer.example/', 'https://older.example/']);
+});
+
+test('the homepage has no empty website section when every website is a draft', t => {
+  const site = sampleSite(t);
+  site.addWebsite('unpublished', { draft: true });
+  site.build();
+
+  assert.equal(querySelectorAll(page(site.output), '#websites').length, 0);
+});
+
+for (const [reason, fields, error] of [
+  ['a misspelled draft flag', { draf: true }, /draf\b/],
+  ['an incomplete link', { url: 'client.example' }, /url.*Invalid URL/],
+]) {
+  test('the build rejects a website with ' + reason, t => {
+    const site = sampleSite(t);
+    site.addWebsite('invalid', fields);
     assert.throws(site.build, error);
   });
 }

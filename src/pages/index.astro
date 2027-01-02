@@ -1,10 +1,11 @@
 ---
 import SocialLinks from '../components/SocialLinks.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { getPublishedProjects } from '../projects';
+import { getPublishedProjects, getPublishedWebsites } from '../projects';
 
-// Every Markdown file in ../content/projects/ appears on this page automatically, except drafts.
+// Every Markdown file in ../content/projects/ and ../content/websites/ appears on this page automatically, except drafts.
 const projects = (await getPublishedProjects()).map(({ id, data }) => ({ url: `/projects/${id}`, project: data }));
+const websites = (await getPublishedWebsites()).map(({ data }) => data);
 ---
 
 <SiteLayout title="Home" description="Roger Jeremy’s engineering notebook and projects.">
@@ -30,13 +31,13 @@ const projects = (await getPublishedProjects()).map(({ id, data }) => ({ url: `/
         <article>
           <div class="row">
             <h3><a href={url}>{project.title}</a></h3>
-            <span class="meta">{[project.location, project.year].filter(Boolean).join(' · ')}</span>
+            <span class="meta">{[project.location, project.year].filter(Boolean).join(' - ')}</span>
           </div>
           {project.image && <img src={project.image} alt={project.imageAlt} />}
           {project.result && <p class="result">{project.result}</p>}
           <p>{project.summary ?? project.description}</p>
           <div class="row details meta">
-            <span>{project.tools.join(' · ')}</span>
+            <span>{project.tools.join(' - ')}</span>
             <div class="project-actions">
               <a href={url}>{project.highlight ? 'Watch the highlight' : 'Read project'} <span aria-hidden="true">→</span></a>
               {project.sourceUrl && (
@@ -48,6 +49,30 @@ const projects = (await getPublishedProjects()).map(({ id, data }) => ({ url: `/
       ))}
     </div>
   </section>
+
+  {websites.length > 0 && (
+    <section id="websites" class="columns projects" aria-labelledby="websites-title">
+      <h2 id="websites-title">Freelance Websites</h2>
+      <div class="project-grid">
+        {websites.map((website) => (
+          <article>
+            <div class="row">
+              <h3><a href={website.url} target="_blank" rel="noopener noreferrer">{website.title}</a></h3>
+              <span class="meta">{website.location} - {website.year}</span>
+            </div>
+            <img src={website.image} alt={website.imageAlt} loading="lazy" />
+            <p>{website.description}</p>
+            <div class="row details meta">
+              <span>{website.tools.join(' - ')}</span>
+              <div class="project-actions">
+                <a href={website.url} target="_blank" rel="noopener noreferrer">Visit website <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
 </SiteLayout>
 
 <style>
@@ -56,6 +81,7 @@ const projects = (await getPublishedProjects()).map(({ id, data }) => ({ url: `/
   .bio p:last-child { color: var(--muted); }
 
   .projects { grid-template-columns: 4fr 8fr; padding-block: 4rem; }
+  .projects + .projects { border-top: 1px solid var(--rule); }
   .project-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 2rem; }
   article { display: flex; flex-direction: column; border-top: 1px solid var(--ink); padding-top: 1rem; }
   article:only-child { grid-column: 1 / -1; } /* A single project uses the full width */
@@ -89,14 +115,14 @@ const projects = (await getPublishedProjects()).map(({ id, data }) => ({ url: `/
 </style>
 
 <script>
-  // Underline "Projects" in the navbar while that section is in the middle of the screen,
-  // and "Home" the rest of the time.
+  // Underline "Home" in the navbar while the introduction is in the middle of the screen,
+  // and "Projects" everywhere below it.
   const home = document.querySelector('nav a[href="/"]');
   const projects = document.querySelector('nav a[href="/#projects"]');
 
-  new IntersectionObserver(([section]) => {
-    const [current, other] = section.isIntersecting ? [projects, home] : [home, projects];
+  new IntersectionObserver(([introduction]) => {
+    const [current, other] = introduction.isIntersecting ? [home, projects] : [projects, home];
     current?.setAttribute('aria-current', 'true');
     other?.removeAttribute('aria-current');
-  }, { rootMargin: '-50% 0px' }).observe(document.querySelector('#projects')!);
+  }, { rootMargin: '-50% 0px' }).observe(document.querySelector('.hero')!);
 </script>

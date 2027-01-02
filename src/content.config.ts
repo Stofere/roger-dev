@@ -39,4 +39,20 @@ const projects = defineCollection({
     }),
 });
 
-export const collections = { projects };
+// Websites built for clients. They link to the live site and have no article page.
+const websites = defineCollection({
+  loader: glob({ base: './src/content/websites', pattern: '*.md' }),
+  schema: z.strictObject({
+    title: text,
+    description: text,
+    url: z.httpUrl(),
+    tools: z.array(text).nonempty(),
+    image: mediaPath,
+    imageAlt: text,
+    year: positiveInteger,
+    location: text,
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { projects, websites };
